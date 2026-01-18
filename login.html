@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+<style>
+body{
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:Arial;
+}
+.box{
+    background:white;
+    padding:40px;
+    width:350px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+input,button{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+}
+button{
+    background:#333;
+    color:white;
+    border:none;
+    font-weight:bold;
+}
+.msg{color:red;margin-top:15px}
+a{display:block;text-align:center;margin-top:15px}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Login</h2>
+
+<form method="post">
+    <input name="name" placeholder="Username" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button>Login</button>
+</form>
+
+<div class="msg">{{ msg }}</div>
+<a href="/register">No account? Register</a>
+</div>
+
+</body>
+</html>

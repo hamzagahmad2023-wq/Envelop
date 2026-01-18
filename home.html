@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  /* Base Styling */
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            background: #e9ecef; 
+            padding-bottom: 70px; /* Essential for fixed bottom nav bar */
+        }
+ /* Main Content Wrapper - Wider to accommodate feed */
+        .content-wrapper { 
+            max-width: 800px; 
+            margin: 20px auto; 
+            padding: 0 10px; /* Padding for mobile edges */
+        }
+
+        /* Welcome Header & Action Links */
+        .welcome-card { 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            margin-bottom: 20px;
+            text-align: center; /* Ensures header alignment within the card */
+        }
+
+        .welcome-header { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        h1 { 
+            color: #343a40; 
+            margin: 0 15px; 
+            font-size: 1.5em; 
+        }
+        p {
+            color: #6c757d;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+/* ===== TOP HOME PROFILE SECTION ===== */
+.profile-top{
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.profile-top img{
+    width:90px;
+    height:90px;
+    border-radius:50%;       /* 🔥 makes it circular */
+    object-fit:cover;
+    border:4px solid #4a6d7c;
+    margin-bottom:10px;
+}
+
+.profile-top h2{
+    margin:0;
+    color:#343a40;
+    font-size:1.3em;
+}
+
+/* ===== POST FORM (LIKE OLD STYLE) ===== */
+.post-form{
+    background:#fff;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom:20px;
+}
+
+.post-form textarea{
+    width:100%;
+    padding:10px;
+    border:1px solid #ced4da;
+    border-radius:6px;
+    resize:none;
+    min-height:70px;
+    margin-bottom:10px;
+}
+
+.post-form input[type="file"]{
+    font-size:14px;
+    margin-bottom:10px;
+}
+
+.post-form button{
+    background:#4a6d7c;
+    color:#fff;
+    border:none;
+    padding:8px 16px;
+    border-radius:6px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.post-form button:hover{
+    background:#3b5a67;
+}
+
+/* ===== POST CARD (FEED STYLE LIKE OLD HOME) ===== */
+.card{
+    background:#fff;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* ===== POST HEADER (PROFILE PIC + NAME AT TOP) ===== */
+.card > div:first-child{
+    display:flex;
+    align-items:center;
+    margin-bottom:10px;
+    position:relative;
+}
+
+.card img.p{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #4a6d7c;
+    margin-right:10px;
+}
+
+.card b{
+    color:#4a6d7c;
+    font-size:15px;
+}
+
+.card small{
+    display:block;
+    font-size:12px;
+    color:#6c757d;
+}
+
+/* ===== DELETE BUTTON ===== */
+.card .delete-btn{
+    position:absolute;
+    right:0;
+    top:0;
+    color:#dc3545;
+    font-size:13px;
+    text-decoration:none;
+}
+.card .delete-btn:hover{
+    text-decoration:underline;
+}
+
+/* ===== POST CONTENT ===== */
+.card p{
+    margin:10px 0;
+    white-space:pre-wrap;
+    color:#333;
+}
+
+/* ===== POST MEDIA ===== */
+.card img:not(.p){
+    width:100%;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+/* ===== ACTIONS (LIKE / COMMENT) ===== */
+.card .actions{
+    display:flex;
+    justify-content:space-around;
+    border-top:1px solid #eee;
+    padding-top:8px;
+    margin-top:10px;
+}
+
+.card .actions a{
+    text-decoration:none;
+    color:#6c757d;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.card .actions a:hover{
+    color:#4a6d7c;
+}
+.post-username{
+    margin-right:10px;   /* space after username */
+}
+
+.post-time{
+    font-size:12px;
+    color:#6c757d;
+}
+
+
+/* ===== RESPONSIVE ===== */
+@media (min-width:600px){
+    .post-form{padding:20px;}
+    .card{padding:20px;}
+    .card img.p{width:50px;height:50px;}
+}
+</style>
+ <div class="profile-top">
+        <img src="/static/uploads/{{user.pic}}" alt="Profile">
+        <h2>Dear {{user.name}},</h2>
+    </div>   
+
+<form class="post-form" method="post" enctype="multipart/form-data">
+<textarea name="content" placeholder="What's on your mind?" rows="3"></textarea>
+<input type="file" name="media">
+<button>Post</button>
+</form>
+
+{% for p in posts %}
+<div class="card">
+<div>
+<img src="/static/uploads/{{p.pic}}" class="p">
+<b class="post-username">{{p.name}}</b>
+<span class="post-time">{{p.created}}</span>
+
+{% if p.user_id == session['user'] %}
+<a href="/delete_post/{{p.id}}" class="delete-btn">🗑 Delete</a>
+{% endif %}
+</div>
+
+<p>{{p.content}}</p>
+
+{% if p.media %}
+<img src="/static/uploads/{{p.media}}" width="100%">
+{% endif %}
+
+<div class="actions">
+<a href="/like/{{p.id}}">🙏 {{p.likes}}</a>
+<a href="/post/{{p.id}}">💬 Comment</a>
+</div>
+</div>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Add your bank details</h3>
+<form method="post">
+<input name="bank" placeholder="Bank name">
+<input name="acc" placeholder="Account number">
+<input name="name" placeholder="Account name">
+<button>Save</button>
+</form>
+
+{% if data %}
+<p>{{data.bank}} - {{data.account}} - {{data.name}}</p>
+{% endif %}
+
+{% endblock %}

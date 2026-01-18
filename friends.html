@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+/* ===== FRIENDS LIST CONTAINER ===== */
+.card{
+    background:#fff;
+    padding:12px 15px;
+    margin-bottom:10px;
+    border-radius:8px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-left:5px solid #4a6d7c;
+}
+
+/* ===== LEFT SIDE (PIC + NAME) ===== */
+.card img.p{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+    margin-right:10px;
+    border:2px solid #4a6d7c;
+}
+
+.card b{
+    font-size:0.95em;
+    color:#333;
+}
+
+/* Wrap image + name together visually */
+.card img.p,
+.card b{
+    vertical-align:middle;
+}
+
+/* ===== ONLINE / OFFLINE INDICATOR ===== */
+.card span,
+.card:has(:contains("🟢")),
+.card:has(:contains("⚪")){
+    font-size:0.8em;
+}
+
+/* ===== CHAT BUTTON ===== */
+.card a{
+    text-decoration:none;
+    color:#4a6d7c;
+    font-size:0.85em;
+    padding:5px 10px;
+    border:1px solid #4a6d7c;
+    border-radius:5px;
+    transition:background-color 0.2s,color 0.2s;
+}
+
+.card a:hover{
+    background:#4a6d7c;
+    color:#fff;
+}
+
+/* ===== MOBILE FRIENDLY ===== */
+@media (max-width:500px){
+    .card{
+        padding:10px;
+    }
+    .card a{
+        font-size:0.8em;
+        padding:4px 8px;
+    }
+}
+</style>
+
+
+{% for u in users %}
+<div class="card">
+<img src="/static/uploads/{{u.pic}}" class="p">
+<b>{{u.name}}</b>
+{% if u.online %}🟢{% else %}⚪{% endif %}
+<a href="/chat/{{u.id}}">Chat</a>
+</div>
+{% endfor %}
+
+{% endblock %}

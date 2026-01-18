@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card" style="text-align:center">
+    <img src="/static/uploads/{{user.pic}}" 
+         style="width:120px;height:120px;border-radius:50%;object-fit:cover">
+    <h3>{{user.name}}</h3>
+    <small>{{user.status or "No status yet"}}</small>
+</div>
+
+<div class="card">
+<form method="post" enctype="multipart/form-data">
+
+<label>Profile Picture</label>
+<input type="file" name="pic" accept="image/*">
+
+<label>State</label>
+<input name="state" value="{{user.state or ''}}" placeholder="Your state">
+
+<label>Occupation</label>
+<input name="occupation" value="{{user.occupation or ''}}" placeholder="Occupation">
+
+<label>Status</label>
+<input name="status" value="{{user.status or ''}}" placeholder="Status">
+
+<button>Save Profile</button>
+</form>
+</div>
+
+<h4>Your Posts</h4>
+{% for p in posts %}
+<div class="card">
+<p>{{p.content}}</p>
+
+{% if p.media %}
+<img src="/static/uploads/{{p.media}}" style="width:100%;border-radius:5px">
+{% endif %}
+
+</div>
+{% else %}
+<p>No posts yet</p>
+{% endfor %}
+
+{% endblock %}

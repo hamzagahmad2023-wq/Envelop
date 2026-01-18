@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Chat with <img src="/static/uploads/{{partner.pic}}" class="p"> {{partner.name}}</h3>
+
+<div id="chatbox" style="height:400px;overflow:auto;padding:5px;background:#eaeaea;border-radius:5px">
+
+{% for m in msgs %}
+<div class="bubble {% if m.sender == session['user'] %}left{% else %}right{% endif %}">
+  <img src="/static/uploads/{{m.pic}}" class="p">
+  <div class="msg">
+    <b>{{m.name}}</b>
+    <p>{{m.message}}</p>
+    <small>{{m.created}}</small>
+    {% if m.sender == session['user'] %}
+    <form method="post" style="display:inline">
+      <input type="hidden" name="delete_id" value="{{m.id}}">
+      <button type="submit" style="background:none;border:none;color:red;cursor:pointer">🗑</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+</div>
+<div id="newMsgAlert" style="display:none;color:green;">
+    New message received
+</div>
+
+
+<form method="post" style="margin-top:10px">
+<input name="msg" placeholder="Type message..." autocomplete="off">
+<button>Send</button>
+</form>
+
+<script>
+  <audio id="msgSound" src="/static/notify.mp3"></audio>
+
+
+let lastCount = 0;
+
+function checkNewMessages(){
+    fetch("/check_messages")
+    .then(res => res.json())
+    .then(data => {
+        if(data.new > lastCount){
+            document.getElementById("msgSound").play();
+        }
+        lastCount = data.new;
+    });
+}
+setInterval(checkNewMessages, 5000);
+
+
+  // Scroll to bottom
+  let chatbox = document.getElementById("chatbox");
+  chatbox.scrollTop = chatbox.scrollHeight;
+
+  // Auto-refresh every 3 sec for real-time feel
+  setInterval(()=>{
+    fetch(window.location.href)
+    .then(r=>r.text())
+    .then(html=>{
+        let parser = new DOMParser();
+        let doc = parser.parseFromString(html, 'text/html');
+        let newChat = doc.getElementById("chatbox").innerHTML;
+        chatbox.innerHTML = newChat;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    });
+  },3000);
+</script>
+
+<style>
+/* ================= CHAT HEADER ================= */
+h3{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#4a6d7c;
+    color:white;
+    padding:10px;
+    margin:-15px -15px 10px -15px;
+    font-size:1em;
+}
+h3 img{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #fff;
+}
+
+/* ================= CHAT BOX ================= */
+#chatbox{
+    height:400px;
+    overflow-y:auto;
+    padding:12px;
+    background:#f8f9fa;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+}
+
+/* ================= PROFILE PIC ================= */
+.p{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #ddd;
+}
+
+/* ================= BUBBLE WRAPPER ================= */
+.bubble{
+    display:flex;
+    gap:8px;
+    max-width:80%;
+    margin:6px 0;
+    align-items:flex-end;
+}
+
+/* ================= RECEIVED (LEFT) ================= */
+.bubble.left{
+    align-self:flex-start;
+    flex-direction:row;
+}
+
+/* ================= SENT (RIGHT) ================= */
+.bubble.right{
+    align-self:flex-end;
+    flex-direction:row-reverse;
+}
+
+/* ================= MESSAGE CARD ================= */
+.msg{
+    padding:10px 12px;
+    border-radius:18px;
+    position:relative;
+    word-wrap:break-word;
+    line-height:1.4;
+}
+
+/* Sent message color */
+.bubble.right .msg{
+    background:#4a6d7c;
+    color:white;
+    border-bottom-right-radius:4px;
+}
+
+/* Received message color */
+.bubble.left .msg{
+    background:#e2e6ea;
+    color:#333;
+    border-bottom-left-radius:4px;
+}
+
+/* ================= SENDER NAME ================= */
+.msg b{
+    display:block;
+    font-size:0.75em;
+    opacity:0.8;
+    margin-bottom:2px;
+}
+
+/* Align username properly */
+.bubble.right .msg b{
+    text-align:right;
+    color:rgba(255,255,255,0.85);
+}
+
+/* ================= MESSAGE TEXT ================= */
+.msg p{
+    margin:4px 0;
+    font-size:0.95em;
+}
+
+/* ================= TIME ================= */
+.msg small{
+    display:block;
+    font-size:0.65em;
+    opacity:0.6;
+    margin-top:4px;
+    text-align:right;
+}
+
+/* ================= DELETE BUTTON ================= */
+.msg button{
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:1.8em;
+    margin-top:3px;
+    opacity:1.7;
+}
+.msg button:hover{
+    opacity:1;
+}
+
+  INPUT AREA - Compact and Responsive (No changes needed here) */
+        .form { 
+            display: flex; 
+            align-items: center;
+            padding: 5px 10px;
+            background-color: #fff;
+            border-top: 1px solid #dee2e6;
+            position: fixed;
+            bottom: 70px; /* Positioned above the fixed navigation bar */
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 800;
+        }
+        form input { 
+            padding: 10px; 
+            flex-grow: 1; 
+            border: 1px solid #ccc; 
+            border-radius: 20px; /* Rounded input for modern look */
+            margin-right: 5px;
+        }
+        
+
+form button{
+    padding:10px 15px;
+    border-radius:20px;
+    border:none;
+    background:#4a6d7c;
+    color:white;
+    cursor:pointer;
+}
+form button:hover{
+    background:#3b5a67;
+}
+
+/* ================= NEW MESSAGE ALERT ================= */
+#newMsgAlert{
+    text-align:center;
+    font-size:0.8em;
+    margin-top:5px;
+}
+</style>
+
+{% endblock %}
